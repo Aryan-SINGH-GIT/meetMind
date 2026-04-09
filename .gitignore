@@ -1,0 +1,15 @@
+# General
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+.env
+
+# Python Virtual Environment
+venv/
+env/
+.venv/
+backend/venv/
+
+# Ignore backend generated reports
+backend/action_report.md

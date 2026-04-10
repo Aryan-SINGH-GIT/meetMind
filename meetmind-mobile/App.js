@@ -20,7 +20,7 @@ export default function App() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [report, setReport] = useState('');
   const [transcript, setTranscript] = useState('');
-  const [serverIp, setServerIp] = useState('192.168.1.100'); // Default or placeholder
+  const [serverIp, setServerIp] = useState('10.20.17.43'); // Set default to Metro IP
   
   const pulseAnim = useRef(new Animated.Value(1)).current;
 

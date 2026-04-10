@@ -68,8 +68,10 @@ def _parse_json_array(text: str) -> List[Dict[str, Any]]:
 # =====================================================================
 
 def summarizer_node(state: GraphState) -> GraphState:
-    print("\n[Agent 1: Summarizer] Running...")
+    print("\n==================================")
+    print("[Agent 1: Summarizer] Running...")
     transcript = state["transcript"]
+    print(f"--> INPUT Transcript:\n{transcript}\n")
     
     messages = [
         SystemMessage(content=SUMMARIZER_PROMPT),
@@ -77,12 +79,15 @@ def summarizer_node(state: GraphState) -> GraphState:
     ]
     
     response = llm.invoke(messages)
+    print(f"<-- OUTPUT Summary:\n{response.content}\n==================================\n")
     return {"summary": response.content}
 
 def action_extractor_node(state: GraphState) -> GraphState:
+    print("\n==================================")
     print("[Agent 2: Action Extractor] Running...")
     summary = state["summary"]
     transcript = state["transcript"]
+    print(f"--> INPUT Summary:\n{summary}\n")
     
     messages = [
         SystemMessage(content=ACTION_EXTRACTOR_PROMPT),
@@ -90,15 +95,19 @@ def action_extractor_node(state: GraphState) -> GraphState:
     ]
     
     response = llm.invoke(messages)
+    print(f"<-- OUTPUT Extracted Tasks:\n{response.content}\n==================================\n")
     tasks = _parse_json_array(response.content)
     return {"tasks": tasks}
 
 def priority_ranker_node(state: GraphState) -> GraphState:
+    print("\n==================================")
     print("[Agent 3: Priority Ranker] Running...")
     tasks = state["tasks"]
+    print(f"--> INPUT Extracted Tasks:\n{json.dumps(tasks, indent=2)}\n")
     
     # If no tasks were extracted, pass an empty list
     if not tasks:
+        print("<-- OUTPUT Ranked Tasks: []\n==================================\n")
         return {"ranked_tasks": []}
     
     messages = [
@@ -107,13 +116,16 @@ def priority_ranker_node(state: GraphState) -> GraphState:
     ]
     
     response = llm.invoke(messages)
+    print(f"<-- OUTPUT Ranked JSON:\n{response.content}\n==================================\n")
     ranked_tasks = _parse_json_array(response.content)
     return {"ranked_tasks": ranked_tasks}
 
 def report_writer_node(state: GraphState) -> GraphState:
+    print("\n==================================")
     print("[Agent 4: Report Writer] Running...")
     summary = state["summary"]
     ranked_tasks = state["ranked_tasks"]
+    print(f"--> INPUT Ranked Tasks:\n{json.dumps(ranked_tasks, indent=2)}\n")
     
     messages = [
         SystemMessage(content=REPORT_WRITER_PROMPT),
@@ -121,6 +133,7 @@ def report_writer_node(state: GraphState) -> GraphState:
     ]
     
     response = llm.invoke(messages)
+    print(f"<-- OUTPUT Final Report:\n{response.content}\n==================================\n")
     return {"final_report": response.content}
 
 # =====================================================================
